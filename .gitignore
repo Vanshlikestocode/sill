@@ -7,3 +7,4 @@ review
 .vercel
 .DS_Store
 public/fonts
+.env*

@@ -1,10 +1,22 @@
 # Sill
 
+**Try it now, no sign-up: https://sill-window.vercel.app**
+
+![A living-room photo turned into a window, the view shifting from side to side](docs/window.gif)
+
 Drop in any photo and it becomes a window. Move your head in front of the webcam (or the mouse, or tilt your
 phone) and the view shifts as if you were looking through real glass. Record a 6 second clip to send.
 
 Everything runs on your device: the photo and the camera picture are never uploaded. Only the models are
 downloaded, once.
+
+<img src="docs/phone.jpg" width="240" alt="Sill on a phone-sized screen, showing a cat asleep on a window ledge">
+
+## Good to know
+- The first visit downloads the depth model, so the first photo takes longer; it is kept after that.
+- It suits photos with a clear subject and some room behind it. Dense scenes, such as a forest of thin trunks,
+  break up when you lean.
+- Clip recording needs a browser with video recording; the page says so if yours cannot.
 
 ## How it works
 1. **Depth:** Depth Anything V2 Small (Apache-2.0) runs in a Web Worker through transformers.js, on WebGPU

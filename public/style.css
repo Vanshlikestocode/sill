@@ -1,0 +1,103 @@
+@font-face { font-family: "Fraunces Variable"; src: url(/fonts/fraunces.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Figtree Variable"; src: url(/fonts/figtree.woff2) format("woff2"); font-weight: 300 900; font-display: swap; }
+
+:root {
+  /* an old house window: limewashed clay wall, umber sash, sky in the glass */
+  --wall: #D9774A; --wall-deep: #C8643B; --sash: #2A1810; --sash-raised: #3B2419;
+  --ink: #2A1810; --paper: #F6E9DA; --muted: #C9B8A6; --glass: #9FE3F0; --ember: #E9A27A;
+  --line: rgb(246 233 218 / .18);
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px;
+  --r-input: 4px; --r-panel: 12px; --r-pill: 999px;
+  --t-press: 160ms; --t-panel: 320ms; --ease: cubic-bezier(.2,.7,.1,1);
+  --display: "Fraunces Variable", Georgia, serif; --body: "Figtree Variable", system-ui, sans-serif;
+  --f-0: 1rem; --f-1: 1.25rem; --f-2: 1.563rem; --f-3: 1.953rem; --f-4: 2.441rem; --f-5: 3.815rem;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: var(--wall); color: var(--ink); font: 400 var(--f-0)/1.5 var(--body); -webkit-text-size-adjust: 100%; }
+body { margin: 0; overflow-x: hidden; }
+.num { font-variant-numeric: tabular-nums; }
+#scene { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; z-index: 0; }
+main { position: relative; z-index: 1; pointer-events: none; }
+main a, main button, main input, main label, main video { pointer-events: auto; }
+
+.stage { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: center;
+  padding: var(--s8) 0 var(--s8) 6vw; max-width: min(40vw, 560px); gap: var(--s4); }
+h1, h2 { font-family: var(--display); font-weight: 560; font-variation-settings: "SOFT" 100, "WONK" 1; letter-spacing: -.015em; line-height: 1.02; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(var(--f-4), 6vw, 5.4rem); }
+h2 { font-size: clamp(var(--f-3), 3.6vw, var(--f-5)); }
+.stage p { margin: 0; font-size: var(--f-1); max-width: 34ch; text-wrap: pretty; }
+.stage p.fine, .fine { font-size: .9375rem; }
+.lede { font-weight: 500; }
+
+.btn { font: 600 var(--f-0)/1 var(--body); color: var(--paper); background: var(--sash-raised); border: 1px solid var(--line);
+  border-radius: var(--r-pill); padding: var(--s3) var(--s4); min-height: 44px; cursor: pointer; text-decoration: none;
+  display: inline-flex; align-items: center; gap: var(--s2); transition: transform var(--t-press) var(--ease), background var(--t-press); white-space: nowrap; }
+.btn:hover { background: #4A2E20; }
+.btn:active { transform: translateY(1px) scale(.98); }
+.btn:disabled { opacity: .55; cursor: default; }
+.btn:focus-visible, button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid var(--glass); outline-offset: 2px; }
+.btn-glass { color: var(--ink); background: var(--glass); border-color: transparent; }
+.btn-glass:hover { background: #C2EEF6; }
+.btn-glass[data-state="on"] { background: var(--paper); }
+.btn-glass[data-state="on"]::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #2F8A5B; }
+.btn-primary { font-size: var(--f-1); padding: var(--s4) var(--s5); align-self: flex-start; }
+.stage .btn-glass { align-self: flex-start; }
+
+/* the sill: controls standing on the 3D sill, under the window */
+#sill { position: fixed; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); padding: var(--s2);
+  background: var(--sash); border-radius: var(--r-panel); color: var(--paper); transition: opacity var(--t-panel); }
+#reel { display: flex; gap: var(--s1); }
+#reel button { width: 44px; height: 44px; padding: 0; border-radius: var(--r-input); border: 2px solid transparent; overflow: hidden; background: var(--sash-raised); cursor: pointer; }
+#reel button[aria-pressed="true"] { border-color: var(--glass); }
+#reel img { width: 100%; height: 100%; object-fit: cover; display: block; }
+#selfie { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; transform: scaleX(-1); display: none; }
+.cam-on #selfie { display: block; }
+.readout { margin: 0 0 0 auto; padding-right: var(--s2); font-size: .875rem; color: var(--muted); display: flex; gap: var(--s2); }
+#angle { color: var(--glass); min-width: 3.2ch; text-align: right; }
+#status { position: fixed; z-index: 3; left: 50%; bottom: var(--s4); transform: translateX(-50%); margin: 0; max-width: min(92vw, 560px);
+  background: var(--sash); color: var(--paper); padding: var(--s2) var(--s4); border-radius: var(--r-pill); font-size: .9375rem; }
+#status:empty { display: none; }
+
+#glass { position: fixed; z-index: 1; touch-action: none; display: grid; place-items: center; }
+#glass span { opacity: 0; font: 600 var(--f-2) var(--display); color: var(--ink); background: var(--glass); padding: var(--s3) var(--s5); border-radius: var(--r-pill); transition: opacity var(--t-panel); }
+.dragging #glass { outline: 3px dashed var(--glass); outline-offset: -12px; }
+.dragging #glass span, .empty #glass span { opacity: 1; }
+
+/* the sill sits under the window only while you are steering it */
+body:not([data-stage="0"]):not([data-stage="4"]):not([data-stage="5"]) #sill { opacity: 0; pointer-events: none; }
+.recording #sill, .recording main { opacity: .35; pointer-events: none; }
+
+.tune { display: grid; gap: var(--s3); background: var(--sash); color: var(--paper); padding: var(--s4); border-radius: var(--r-panel); max-width: 360px; }
+.tune label { display: grid; grid-template-columns: 5.5em 1fr; align-items: center; gap: var(--s3); font-size: .9375rem; }
+.tune label.check { display: flex; }
+.tune input[type="range"] { accent-color: var(--glass); width: 100%; min-height: 32px; }
+.tune input[type="checkbox"] { accent-color: var(--glass); width: 20px; height: 20px; }
+#result { display: grid; gap: var(--s3); justify-items: start; }
+#clip { width: min(100%, 360px); border-radius: var(--r-panel); background: var(--sash); }
+.keep footer { margin-top: var(--s6); padding-top: var(--s4); border-top: 1px solid rgb(42 24 16 / .25); display: grid; gap: var(--s2); }
+.keep footer p { font-size: .9375rem; max-width: 46ch; }
+.keep footer a { color: var(--ink); }
+
+.no-webgl #status { position: static; transform: none; margin: var(--s6); }
+
+@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+  .stage { max-width: none; padding: 0 var(--s5) var(--s6); justify-content: flex-end; }
+  .hero { justify-content: flex-start; padding-top: var(--s5); }
+  .hero .lede { margin-top: auto; }
+  /* a solid wall band behind the words, so they stay readable as they scroll over the window */
+  .stage:not(.hero) { background: linear-gradient(to top, var(--wall) 33%, transparent 38%); }
+  .stage.keep { justify-content: flex-start; padding-top: 72vh; background: linear-gradient(to bottom, transparent 70vh, var(--wall) 70vh); }
+  body[data-stage="5"] #sill { opacity: 0; pointer-events: none; }
+  .stage p { max-width: 52ch; }
+}
+@media (max-width: 760px) {
+  .hero h1 { font-size: 2.25rem; max-width: 12ch; }
+  h2 { font-size: var(--f-3); }
+  .stage p { font-size: var(--f-0); }
+  #sill { gap: var(--s1); padding: var(--s1); }
+  #sill .btn { padding: var(--s2) var(--s3); font-size: .9375rem; }
+  #reel button { width: 40px; height: 40px; }
+  .readout { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

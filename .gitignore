@@ -1,0 +1,9 @@
+node_modules
+public/build
+public/wasm
+public/ort
+proof/*.jpg
+review
+.vercel
+.DS_Store
+public/fonts

@@ -1,6 +1,8 @@
 // Head position from the webcam, in centimetres from the camera (x right, y up, z out of the screen).
 // Iris centres give position; the eye distance (about 6.3 cm) gives range. Frames are processed here only.
 
+import { FaceLandmarker, FilesetResolver } from '@mediapipe/tasks-vision';
+
 const MODEL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
 const HFOV = 60 * Math.PI / 180; // typical laptop webcam; calibration is the user's lean, not this number
 
@@ -16,12 +18,14 @@ export function poseFromIrises(a, b, vw, vh) {
 export async function startHead(onPose) {
   const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: 640, height: 480 }, audio: false });
   const video = Object.assign(document.createElement('video'), { srcObject: stream, muted: true, playsInline: true });
-  await video.play();
-  const { FaceLandmarker, FilesetResolver } = await import('@mediapipe/tasks-vision');
-  const files = await FilesetResolver.forVisionTasks('/wasm');
-  const lm = await FaceLandmarker.createFromOptions(files, {
-    baseOptions: { modelAssetPath: MODEL, delegate: 'GPU' }, runningMode: 'VIDEO', numFaces: 1,
-  });
+  let lm;
+  try {
+    await video.play();
+    const files = await FilesetResolver.forVisionTasks('/wasm');
+    lm = await FaceLandmarker.createFromOptions(files, {
+      baseOptions: { modelAssetPath: MODEL, delegate: 'GPU' }, runningMode: 'VIDEO', numFaces: 1,
+    });
+  } catch (e) { stream.getTracks().forEach(t => t.stop()); throw e; }   // never leave the camera on after a failed start
   let on = true, last = -1;
   const loop = () => {
     if (!on) return;

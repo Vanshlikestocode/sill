@@ -1,4 +1,5 @@
 // Sill: page logic. One fixed scene; scroll moves through stages; the eye follows head, pointer or tilt.
+import { startHead } from './head.js';
 import { createWindowView } from './window-view.js';
 import { estimateDepth, warmDepth, onProgress } from './depth.js';
 import { recordClip, pickMime } from './export.js';
@@ -132,7 +133,6 @@ async function toggleCamera() {
   if (head) { head.stop(); head = null; user.src = 'pointer'; camState('off'); return; }
   camState('asking');
   try {
-    const { startHead } = await import('./head.js');
     head = await startHead((p) => {
       if (!p) return camState('lost');
       camState('on');

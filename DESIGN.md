@@ -28,7 +28,7 @@ one clashing spark, display letters with character).
    Polaroid's instant reveal (the depth "develops" like a print); View-Master reels (a toy that makes photos
    3D, and a strip of frames as the export motif); doomscalise.com (pinned full-screen scenes, scroll as camera);
    Pinea (the real image as the full canvas, data pinned on it).
-8. **Components.** Drop zone (the window glass itself), demo photo picker (View-Master-style reel of 4),
+8. **Components.** Drop zone (the window glass itself), demo photo picker (View-Master-style reel of 3),
    camera toggle with states (off / asking / tracking / lost face / denied), mode readout (head / drag / tilt),
    depth strength slider, focus slider, depth preview toggle, export button with progress and result
    (preview + save + share), toasts (Sonner-style, built in plain JS), loading (depth "developing"), errors

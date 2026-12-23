@@ -49,7 +49,7 @@ function placeSill() {
 
 // ---------- photo in, depth out ----------
 const cache = new Map();
-let current = null, strengthTarget = 0.25, develop = 1;
+let current = null, strengthTarget = 0.15, develop = 1;
 const status = (t) => { $('#status').textContent = t; };
 
 function toCanvas(img) {
@@ -102,7 +102,7 @@ addEventListener('paste', (e) => { const f = [...(e.clipboardData?.files || [])]
 
 // demo reel
 function markReel(i) { document.querySelectorAll('#reel button').forEach((b, j) => b.setAttribute('aria-pressed', String(j === i))); }
-$('#reel').innerHTML = DEMOS.map((d, i) => `<button type="button" aria-pressed="false" aria-label="Demo photo: ${d.label}" data-i="${i}"><img src="${d.src}" alt="" loading="lazy"></button>`).join('');
+$('#reel').innerHTML = DEMOS.map((d, i) => `<button type="button" aria-pressed="false" aria-label="Demo photo: ${d.label}" data-i="${i}"><img src="${d.thumb}" alt="" loading="lazy"></button>`).join('');
 $('#reel').addEventListener('click', async (e) => {
   const b = e.target.closest('button'); if (!b) return;
   const i = +b.dataset.i, img = new Image(); img.src = DEMOS[i].src; await img.decode();

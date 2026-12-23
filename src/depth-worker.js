@@ -17,11 +17,19 @@ async function load(progress) {
   return { pipe: await pipeline('depth-estimation', MODEL, { ...opts, device: 'wasm', dtype: 'q8' }), device: 'wasm' };
 }
 
-self.onmessage = async ({ data }) => {
+// The model session breaks for good if two runs overlap, so photos go one at a time and stale ones are skipped.
+let queue = Promise.resolve(), newest = 0;
+self.onmessage = ({ data }) => {
+  if (data.type === 'depth') newest = data.id;
+  queue = queue.then(() => handle(data));
+};
+
+async function handle(data) {
   try {
     ready ??= load(p => p.status === 'progress' && self.postMessage({ type: 'progress', file: p.file, loaded: p.loaded, total: p.total }));
     const { pipe, device } = await ready;
     if (data.type === 'warm') return self.postMessage({ type: 'ready', device, id: data.id });
+    if (data.id !== newest) throw new Error('superseded');
     const { bitmap } = data;
     const c = new OffscreenCanvas(bitmap.width, bitmap.height).getContext('2d');
     c.drawImage(bitmap, 0, 0);
@@ -41,4 +49,4 @@ self.onmessage = async ({ data }) => {
   } catch (e) {
     self.postMessage({ type: 'error', id: data.id, message: String(e?.message || e) });
   }
-};
+}

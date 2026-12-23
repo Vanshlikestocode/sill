@@ -8,7 +8,7 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
 const port = Number(process.env.PORT) || 5756;
 http.createServer(async (req, res) => {
   const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));
-  const file = path === '/demos.js' ? 'proof/demos.js' : path.startsWith('/proof/') ? join('.', path) : join('public', path.endsWith('/') ? path + 'index.html' : path);
+  const file = path.startsWith('/proof/') ? join('.', path) : join('public', path.endsWith('/') ? path + 'index.html' : path);
   try {
     const body = await readFile(file);
     res.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream', 'permissions-policy': 'camera=(self)' });

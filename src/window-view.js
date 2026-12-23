@@ -8,7 +8,7 @@ import * as THREE from 'three';
 const reliefVert = /* glsl */`
 uniform sampler2D uDepth; uniform vec2 uStep, uHalf, uCenter;
 uniform float uD, uLn, uLf, uFocus, uPush, uMargin, uBack;
-varying vec2 vUv; varying float vEdge;
+varying vec2 vUv;
 float disp(vec2 uv) { return texture2D(uDepth, vec2(uv.x, 1.0 - uv.y)).r; }
 float L(float d) { return 1.0 / (d * (1.0 / uLn - 1.0 / uLf) + 1.0 / uLf); }
 void main() {
@@ -17,9 +17,6 @@ void main() {
   vec2 c = 1.0 - abs(1.0 - abs(u));
   vUv = c;
   float l = L(disp(c));
-  float lx = abs(L(disp(c + vec2(uStep.x, 0.0))) - L(disp(c - vec2(uStep.x, 0.0))));
-  float ly = abs(L(disp(c + vec2(0.0, uStep.y))) - L(disp(c - vec2(0.0, uStep.y))));
-  vEdge = max(lx, ly) / l;
   float k = l / L(uFocus) * uPush;            // the focus depth sits exactly on the sash
   vec3 P = vec3(uCenter + (u - 0.5) * 2.0 * uHalf, 0.0);
   vec3 E0 = vec3(uCenter, uD);
@@ -28,11 +25,14 @@ void main() {
   gl_Position = projectionMatrix * viewMatrix * vec4(pos, 1.0);
 }`;
 const reliefFrag = /* glsl */`
-uniform sampler2D uMap, uDepth; uniform float uCut, uFlip, uShowDepth;
-varying vec2 vUv; varying float vEdge;
+uniform sampler2D uMap, uDepth; uniform vec2 uStep; uniform float uCut, uFlip, uShowDepth, uLn, uLf;
+varying vec2 vUv;
+float L(vec2 uv) { return 1.0 / (texture2D(uDepth, vec2(uv.x, 1.0 - uv.y)).r * (1.0 / uLn - 1.0 / uLf) + 1.0 / uLf); }
 void main() {
-  // stretched triangles fade instead of being cut hard, so silhouettes stay soft, not stepped
-  float a = 1.0 - smoothstep(uCut * 0.6, uCut * 1.6, vEdge);
+  // stretched areas fade, measured per pixel so silhouettes follow the photo, not the mesh grid
+  float lx = abs(L(vUv + vec2(uStep.x, 0.0)) - L(vUv - vec2(uStep.x, 0.0)));
+  float ly = abs(L(vUv + vec2(0.0, uStep.y)) - L(vUv - vec2(0.0, uStep.y)));
+  float a = 1.0 - smoothstep(uCut * 0.6, uCut * 1.6, max(lx, ly) / L(vUv));
   if (a < 0.02) discard;
   vec3 c = texture2D(uMap, vec2(vUv.x, mix(vUv.y, 1.0 - vUv.y, uFlip))).rgb;
   float d = texture2D(uDepth, vec2(vUv.x, 1.0 - vUv.y)).r;
@@ -65,7 +65,7 @@ export function createWindowView(canvas) {
   const camera = new THREE.PerspectiveCamera();
   const eye = new THREE.Vector3(0, 0, 2);
   const state = {
-    A: 1, D: 3, strength: 0.25, focus: 0.8, cut: 0.06, showDepth: 0, bars: 1,
+    A: 1, D: 3, strength: 0.25, focus: 1, cut: 0.06, showDepth: 0, bars: 1,
     open: { x: 0, y: 0, w: 0.8, h: 0.6 }, // the window opening, world units
     exportRect: null,                     // when set, the camera looks only through this rectangle
   };
@@ -157,7 +157,9 @@ export function createWindowView(canvas) {
       const u = m.material.uniforms, D = u.uD.value;
       u.uLn.value = D * 1.02; u.uLf.value = D * (1.02 + state.strength * 8);
       u.uFocus.value = state.focus; u.uShowDepth.value = state.showDepth;
-      if (m.renderOrder === 1) u.uCut.value = state.cut;
+      // nothing is stretched from the resting eye, so the photo stays whole there and opens up with the lean
+      const lean = Math.hypot(ex - state.open.x, ey - state.open.y, ez - D) / D;
+      if (m.renderOrder === 1) u.uCut.value = state.cut * Math.max(1, 0.2 / Math.max(lean, 1e-4));
     }
     renderer.render(scene, camera);
   }
